@@ -2,20 +2,38 @@ import express, { Request, Response } from "express";
 import path from "path";
 import { pool } from "./db";
 import todoRouter from "./src/apps/todo/todoRouter";
+import aiRouter from "./src/apps/ai/aiRouter";
+import {
+  assignRequestId,
+  requireAiDemo,
+  aiNotFound,
+  aiErrorHandler,
+} from "./src/apps/ai/aiMiddleware";
 
 const app = express();
 const port: number = 3000;
-
-// ミドルウェア設定
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-app.use(express.static(path.join(process.cwd(), "public")));
 
 // EJS設定
 app.set("view engine", "ejs");
 app.set("views", path.join(process.cwd(), "views"));
 
-// TODOアプリのAPIルーター
+// AI専用処理：既存のJSON解析より先に登録する
+app.use(
+  "/api/ai",
+  assignRequestId,
+  requireAiDemo,
+  express.json({ limit: 16384 }),
+  aiRouter,
+  aiNotFound,
+  aiErrorHandler,
+);
+
+// 既存機能のミドルウェア
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(express.static(path.join(process.cwd(), "public")));
+
+// TODO API
 app.use("/api/v1/todos", todoRouter);
 
 // トップページ
@@ -23,12 +41,12 @@ app.get("/", (_req: Request, res: Response): void => {
   res.render("index");
 });
 
-// TODOアプリの画面
+// TODO画面
 app.get("/todo", (_req: Request, res: Response): void => {
   res.render("todo/index");
 });
 
-// Neonデータベース接続確認API
+// DB接続確認
 app.get("/api/db-check", async (_req, res) => {
   try {
     const result = await pool.query("SELECT 1 AS connection_test");
@@ -47,14 +65,13 @@ app.get("/api/db-check", async (_req, res) => {
   }
 });
 
-// 商品データの型
 type Product = {
   id: number;
   name: string;
   price: number;
 };
 
-// 商品一覧ページ
+// 商品一覧
 app.get("/db-sample", async (_req, res) => {
   try {
     const result = await pool.query<Product>(
@@ -66,7 +83,6 @@ app.get("/db-sample", async (_req, res) => {
     });
   } catch (error) {
     console.error("商品一覧の取得に失敗しました", error);
-
     res.status(503).send("商品一覧を表示できません");
   }
 });
