@@ -32,3 +32,14 @@ REQはREQ-AI-を、DESはDES-AI-を省略した表記。
 - AI機能追加後のPreview・Production確認
 
 501は開発途中の仮応答であり、完成時の成功応答ではない。
+
+## TASK-02 履歴APIのローカル動作確認（2026-11-18）
+
+対象は `GET /api/ai/history`。
+
+| 条件 | 実際の結果 | 判定 |
+| --- | --- | --- |
+| `AI_DEMO_ENABLED=true`、履歴0件 | HTTP 200、`{"success":true,"items":[]}` | 合格 |
+| `AI_DEMO_ENABLED=false` | HTTP 503、`success: false`、`error.code: DEMO_DISABLED` | 合格 |
+
+履歴がある場合の項目・並び順・最大20件の制限と、DB障害時の応答は未検証。
