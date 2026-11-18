@@ -43,3 +43,17 @@ REQはREQ-AI-を、DESはDES-AI-を省略した表記。
 | `AI_DEMO_ENABLED=false` | HTTP 503、`success: false`、`error.code: DEMO_DISABLED` | 合格 |
 
 履歴がある場合の項目・並び順・最大20件の制限と、DB障害時の応答は未検証。
+
+## TASK-03 模擬回答による保存確認（2026-11-18）
+
+対象環境はローカル。`AI_DEMO_ENABLED=true` で固定の模擬回答を使用した。
+
+| 確認項目 | 実際の結果 | 判定 |
+| --- | --- | --- |
+| TypeScriptビルド | `npm run build` がエラーなしで完了 | 合格 |
+| 正常な質問を送信 | `POST /api/ai/ask` が HTTP 201 を返し、`item` に `id: 1`、前後の空白を除いた質問文、模擬回答、作成日時が入った | 合格 |
+| 保存した内容を取得 | `GET /api/ai/history` が HTTP 200 を返し、`id: 1` の質問文・回答文・作成日時が送信時の応答と一致した | 合格 |
+| 空白だけの質問を送信 | HTTP 400（`INVALID_INPUT`）が返り、履歴は `id: 1` の1件のままだった | 合格 |
+| DB保存失敗時の応答 | `\u0000` を含む質問で HTTP 500（`DB_FAILED`）と `success: false` が返り、履歴は `id: 1` の1件のままだった | 合格 |
+
+模擬回答は `src/apps/ai/aiService.ts` の `generateMockAiResponse` が返す。実Geminiへの切り替え箇所は `src/apps/ai/aiController.ts` の `askAi` 内にある呼び出し。実Geminiとの通信は次の工程で確認する。
