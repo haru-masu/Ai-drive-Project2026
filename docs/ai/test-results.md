@@ -57,3 +57,12 @@ REQはREQ-AI-を、DESはDES-AI-を省略した表記。
 | DB保存失敗時の応答 | `\u0000` を含む質問で HTTP 500（`DB_FAILED`）と `success: false` が返り、履歴は `id: 1` の1件のままだった | 合格 |
 
 模擬回答は `src/apps/ai/aiService.ts` の `generateMockAiResponse` が返す。実Geminiへの切り替え箇所は `src/apps/ai/aiController.ts` の `askAi` 内にある呼び出し。実Geminiとの通信は次の工程で確認する。
+
+## TASK-04 実Gemini接続と履歴保存（2026-11-25）
+
+- 確認環境：ローカル（Express経由）
+- 使用モデル：`gemini-3.5-flash-lite`
+- 質問：「日本の首都はどこですか？一文で答えてください。」
+- `POST /api/ai/ask` の結果：HTTP 201、ID 2、回答「日本の首都は東京です。」
+- `GET /api/ai/history` の結果：ID 2の質問文・回答文がPOST時の内容と一致（True）。
+- 判定：合格
