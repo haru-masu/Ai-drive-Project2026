@@ -26,3 +26,15 @@
 
 Geminiに渡した contents の配列そのものは、今回の実測では未確認。
 
+
+## Vercel Previewでの停止確認（2026-12-02）
+
+対象コミット：`9326542`
+設定：PreviewのProject・Sharedともに `AI_V2_DEMO_ENABLED` は未設定。
+
+| 操作 | 期待結果 | 実測 | 判定 |
+| --- | --- | --- | --- |
+| `GET /api/ai/v2/conversations` で会話一覧を取得 | HTTP 503、`DEMO_DISABLED` | HTTP 503、`DEMO_DISABLED`、「AI V2は現在停止しています。」 | 合格 |
+| `POST /api/ai/v2/conversations` で会話作成 | HTTP 503、`DEMO_DISABLED` | HTTP 503、`DEMO_DISABLED` | 合格 |
+| `POST /api/ai/v2/conversations/1/turns` で質問送信 | HTTP 503、`DEMO_DISABLED` | HTTP 503、`DEMO_DISABLED` | 合格 |
+| 両POSTの前後でNeonの件数を比較 | 会話数・往復数ともに増えない | 会話数 3→3、往復数 4→4 | 合格 |
