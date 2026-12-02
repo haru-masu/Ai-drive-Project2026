@@ -38,3 +38,12 @@ Geminiに渡した contents の配列そのものは、今回の実測では未�
 | `POST /api/ai/v2/conversations` で会話作成 | HTTP 503、`DEMO_DISABLED` | HTTP 503、`DEMO_DISABLED` | 合格 |
 | `POST /api/ai/v2/conversations/1/turns` で質問送信 | HTTP 503、`DEMO_DISABLED` | HTTP 503、`DEMO_DISABLED` | 合格 |
 | 両POSTの前後でNeonの件数を比較 | 会話数・往復数ともに増えない | 会話数 3→3、往復数 4→4 | 合格 |
+
+## V2追加後の既存機能確認（2026-12-02）
+
+| 対象 | 操作 | 実測 | 判定 |
+| --- | --- | --- | --- |
+| V1の保存済み履歴（REQ-V2-07） | ローカルで `GET /api/ai/history` を実行し、ID 2を確認 | 11月25日に保存した質問「日本の首都はどこですか？一文で答えてください。」と回答「日本の首都は東京です。」を取得 | 合格 |
+| TOP画面（REQ-V2-07） | ブラウザで `http://localhost:3000/` を開く | 見出し「My Express Site」、説明文、「クリック」ボタンが表示された | 合格 |
+| TODO一覧API（REQ-V2-07） | `GET /api/v1/todos` を実行 | HTTP 200。ID 3「kfi7f」を取得し、`isCompleted` は `true` | 合格 |
+| TODO画面（REQ-V2-07） | ブラウザで `/todo` を開く | 「kfi7f」が完了済みで表示され、TODO一覧APIの結果と一致した | 合格 |
