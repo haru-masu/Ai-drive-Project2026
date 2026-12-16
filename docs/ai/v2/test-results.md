@@ -103,9 +103,18 @@ mainの変更を取り込んだ状態で、
 TODO・AI質問・Chatの主要機能が
 正常に動作することを確認した。
 
-### 未確認事項
+## Production確認（2026-12-16）
 
-- 今回の統合内容によるVercel Previewでの動作
-- main統合後のProductionでの動作
-- ProductionでのV1・V2のAPI停止
-- Geminiへ送信するcontents配列の直接確認
+対象は [本番サイト](https://ai-drive-project2026-weld.vercel.app/)。PR #5 の統合コミットは `b4a9685`。
+PowerShell の Invoke-WebRequest で確認した。POST は空の JSON オブジェクト `{}` を送信した。
+
+| 操作 | 期待値 | 実測値 | 判定 |
+| --- | --- | --- | --- |
+| `GET /api/ai/v2/conversations` | 503 DEMO_DISABLED | 503 DEMO_DISABLED | 合格 |
+| `POST /api/ai/v2/conversations` | 503 DEMO_DISABLED | 503 DEMO_DISABLED | 合格 |
+| `GET /api/ai/v2/conversations/1/turns` | 503 DEMO_DISABLED | 503 DEMO_DISABLED | 合格 |
+| `POST /api/ai/v2/conversations/1/turns` | 503 DEMO_DISABLED | 503 DEMO_DISABLED | 合格 |
+
+AI質問画面のChatリンクから移動し、「AI V2は現在停止しています。」と表示された。
+会話一覧GETでは会話データが返らなかった。
+今回はDB件数の前後比較とGeminiへ渡すcontents配列の直接確認は行っていない。

@@ -322,7 +322,7 @@ ChatアプリV2は原則としてローカルで評価する。
 | 商品一覧       | 実装済み                         |
 | TODOアプリV1   | 完成・main統合済み               |
 | AI質問アプリV1 | main統合・本番主要動作確認済み   |
-| ChatアプリV2   | 実装・統合後ローカル動作確認済み |
+| ChatアプリV2   | main統合・本番停止確認済み |
 
 ### AI質問アプリV1
 
@@ -362,13 +362,12 @@ Production環境ではAI APIの停止を確認した。
 - docs/ai/test-results.md
 - docs/ai/v2/test-results.md
 
-## 14. 今後の作業
+## 14. 公開環境と検証範囲
 
-- マージコミットとGitHubへのPush
-- 統合後のVercel Preview確認
-- Pull RequestによるV2のmainへの統合
-- ProductionでのV1・V2のAPI停止確認
-- 公開環境での既存機能確認
-- 未確認の詳細テスト
-- 授業資料との最終照合
-- 提出資料の最終整理
+[本番サイト](https://ai-drive-project2026-weld.vercel.app/)で、2026年12月16日にPR #5統合後の動作を確認した。
+DB接続確認とTODO一覧はHTTP 200、V1の2操作とV2の4操作はHTTP 503（DEMO_DISABLED）で、8件とも期待値に一致した。
+AIの回答生成と会話継続はローカルで検証した。本番ではAIを停止している。
+
+[商品一覧](https://ai-drive-project2026-weld.vercel.app/db-sample) / [TODO](https://ai-drive-project2026-weld.vercel.app/todo) / [AI質問](https://ai-drive-project2026-weld.vercel.app/ai/) / [Chat](https://ai-drive-project2026-weld.vercel.app/ai/v2/)
+
+詳細は [V1の検証記録](docs/ai/test-results.md) と [V2の検証記録](docs/ai/v2/test-results.md) を参照。
