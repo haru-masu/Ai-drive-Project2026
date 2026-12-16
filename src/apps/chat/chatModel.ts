@@ -37,3 +37,20 @@ export async function getChatHistory(client: PoolClient, roomId: string): Promis
   );
   return result.rows.map(toMessage);
 }
+
+export async function since(client: PoolClient, roomId: string, after: string) {
+  const result = await client.query<Row>(
+    `SELECT ${fields} FROM public.chat_messages AS m
+     WHERE room_id=$1 AND m.id>$2 ORDER BY m.id LIMIT 100`, [roomId, after]);
+  return result.rows.map(toMessage);
+}
+
+export async function activeIds(client: PoolClient, roomId: string, ids: string[], renew: boolean) {
+  const query = renew
+    ? "UPDATE public.chat_seats SET expires_at=clock_timestamp()+interval '30 seconds'"
+    : "SELECT participant_id FROM public.chat_seats";
+  const result = await client.query<{participant_id:string}>(
+    query + " WHERE room_id=$1 AND participant_id=ANY($2::uuid[]) AND expires_at>clock_timestamp()" +
+    (renew ? " RETURNING participant_id" : ""), [roomId, ids]);
+  return new Set(result.rows.map(row => row.participant_id));
+}

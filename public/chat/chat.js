@@ -59,6 +59,12 @@
       if (current === version) el("reload").disabled = false;
     }
   }
+  function loseRoom(reply) {
+    reset();
+    status(reply.message);
+    el("reload").disabled = !socket.connected;
+  }
+  socket.on("room:lost", loseRoom);
   socket.on("connect", join);
   socket.on("chat:new", msg => {
     messages.set(msg.id,msg);
@@ -82,6 +88,7 @@
     try {
       const reply = await request("chat:send", {name,comment});
       if (current !== version) return;
+      if (["NOT_JOINED", "DB_FAILED"].includes(reply.code)) return loseRoom(reply);
       if (reply.ok) el("comment").value = "";
       status(reply.ok ? "送信しました。" : reply.message);
     } catch {
