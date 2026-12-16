@@ -1,20 +1,30 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>My Express Site</title>
-    <link rel="stylesheet" href="/css/style.css">
-</head>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
 
-<body>
+  <body>
     <main>
-        <h1>My Express Site</h1>
-        <p>Express + TypeScript + EJSで作成したWebサイトです。</p>
-        <button id="messageButton">クリック</button>
-        <p id="message"></p>
+      <h1>My Express Site</h1>
+      <p>Express + TypeScript + EJSで作成したWebサイトです。</p>
+
+      <nav aria-label="アプリ一覧">
+        <h2>アプリ一覧</h2>
+        <ul>
+          <li><a href="/db-sample">商品一覧</a></li>
+          <li><a href="/todo">TODOアプリ</a></li>
+          <li><a href="/ai/">AI質問アプリ</a></li>
+        </ul>
+      </nav>
+
+      <button id="messageButton">クリック</button>
+      <p id="message"></p>
     </main>
 
     <script src="/js/script.js"></script>
-</body>
+  </body>
 </html>
