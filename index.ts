@@ -1,3 +1,6 @@
+import type { NextFunction } from "express";
+import conversationRouter from "./src/apps/ai/v2/conversationRouter";
+import { AiError } from "./src/apps/ai/aiError";
 import express, { Request, Response } from "express";
 import path from "path";
 import { pool } from "./db";
@@ -16,6 +19,22 @@ const port: number = 3000;
 // EJS設定
 app.set("view engine", "ejs");
 app.set("views", path.join(process.cwd(), "views"));
+
+app.use(
+  "/api/ai/v2",
+  assignRequestId,
+    (_req: Request, _res: Response, next: NextFunction) => {
+    if (process.env.AI_V2_DEMO_ENABLED !== "true") {
+      next(new AiError(503, "DEMO_DISABLED", "AI V2は現在停止しています。"));
+      return;
+    }
+    next();
+  },
+  express.json({ limit: 16384 }),
+  conversationRouter,
+  aiNotFound,
+  aiErrorHandler,
+);
 
 // AI専用処理：既存のJSON解析より先に登録する
 app.use(

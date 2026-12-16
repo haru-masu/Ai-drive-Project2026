@@ -1,7 +1,9 @@
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, type Content } from "@google/genai";
 import { AiError } from "./aiError";
 
-export async function generateAiResponse(prompt: string): Promise<string> {
+export async function generateAiResponse(
+  contents: string | Content[],
+): Promise<string> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   const model = process.env.GEMINI_MODEL?.trim();
   const failureMessage = "AIの回答を取得できませんでした。";
@@ -22,7 +24,7 @@ export async function generateAiResponse(prompt: string): Promise<string> {
 
     const result = await client.models.generateContent({
       model,
-      contents: prompt,
+      contents,
       config: { maxOutputTokens: 1_024 },
     });
 
@@ -30,4 +32,22 @@ export async function generateAiResponse(prompt: string): Promise<string> {
   } catch {
     throw new AiError(502, "AI_FAILED", failureMessage);
   }
+}
+
+export function generateConversationResponse(
+  history: ReadonlyArray<{ prompt: string; response: string }>,
+  prompt: string,
+): Promise<string> {
+  const contents: Content[] = [];
+
+  for (const turn of history) {
+    contents.push(
+      { role: "user", parts: [{ text: turn.prompt }] },
+      { role: "model", parts: [{ text: turn.response }] },
+    );
+  }
+
+  contents.push({ role: "user", parts: [{ text: prompt }] });
+
+  return generateAiResponse(contents);
 }

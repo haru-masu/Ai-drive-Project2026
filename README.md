@@ -11,6 +11,7 @@ Webアプリケーション開発の授業課題です。
 - 商品一覧
 - TODOアプリ（V1）
 - AI質問アプリ（V1）
+- AI対話・Chatアプリ（V2）
 
 ## 2. 使用技術
 
@@ -20,7 +21,7 @@ Webアプリケーション開発の授業課題です。
 | 使用言語       | TypeScript、JavaScript |
 | フロントエンド | HTML、CSS、EJS         |
 | データベース   | Neon PostgreSQL        |
-| AIサービス     | Google Gemini API      |
+| AI             | Google Gemini API      |
 | AI SDK         | @google/genai 3.5.0    |
 | AIモデル       | gemini-3.5-flash-lite  |
 | バージョン管理 | Git、GitHub            |
@@ -40,83 +41,111 @@ Webアプリケーション開発の授業課題です。
 
     http://localhost:3000/
 
-ビルド確認：
+TypeScriptのビルドを確認する。
 
     npm run build
 
-ビルド後の起動：
+ビルド後の起動コマンド：
 
     npm run start
 
 ## 4. 環境変数
 
-プロジェクト直下の.envで管理する。
+プロジェクト直下の.envで環境変数を管理する。
 
-| 環境変数        | 用途                     |
-| --------------- | ------------------------ |
-| DATABASE_URL    | Neon PostgreSQLへの接続  |
-| GEMINI_API_KEY  | Gemini APIの認証         |
-| GEMINI_MODEL    | 使用するAIモデル         |
-| AI_DEMO_ENABLED | AI質問機能の有効化・停止 |
+| 環境変数           | 用途                    |
+| ------------------ | ----------------------- |
+| DATABASE_URL       | Neon PostgreSQLへの接続 |
+| GEMINI_API_KEY     | Gemini APIの認証        |
+| GEMINI_MODEL       | 使用するAIモデル        |
+| AI_DEMO_ENABLED    | AI質問アプリV1の有効化  |
+| AI_V2_DEMO_ENABLED | ChatアプリV2の有効化    |
 
-ローカルでAI質問機能を使用する場合は、
-AI_DEMO_ENABLED=trueを設定する。
+ローカルでAI機能を確認する場合は、対応する
+デモ制御用の環境変数をtrueに設定する。
 
-APIキーやDB接続文字列はソースコードへ
-直接記述しない。
-
-.envとnode_modulesはGitHubへ登録しない。
+.env、APIキー、データベース接続文字列は
+GitHubへ登録しない。
 
 ## 5. 画面一覧
 
-| URL        | 内容         |
-| ---------- | ------------ |
-| /          | TOPページ    |
-| /db-sample | 商品一覧     |
-| /todo      | TODOアプリ   |
-| /ai/       | AI質問アプリ |
+| URL        | 内容           |
+| ---------- | -------------- |
+| /          | トップページ   |
+| /db-sample | 商品一覧       |
+| /todo      | TODOアプリ     |
+| /ai/       | AI質問アプリV1 |
+| /ai/v2/    | ChatアプリV2   |
 
-TOPページから各アプリへ移動できる。
+## 6. Neon（PostgreSQL）接続
 
-## 6. Neon PostgreSQL接続
+このプロジェクトでは、NeonのPostgreSQL
+データベースを使用しています。
 
 ### 接続確認API
 
 GET /api/db-check
 
-接続に成功すると以下のJSONを返す。
+データベースへの接続に成功すると、
+次のJSONを返します。
 
     {"status":"ok","database":"connected"}
 
-接続情報はDATABASE_URLで管理する。
+### 環境変数
 
-接続確認用SQL：
+データベースの接続情報は、
+環境変数DATABASE_URLで管理します。
 
-    sql/000_check_connection.sql
+### SQLファイル
 
-SQLはNeonのSQL Editorで実行する。
+sql/000_check_connection.sqlは、
+Neonへの接続先とSQLの実行結果を
+確認するためのファイルです。
+
+接続確認SQLはNeonのSQL Editorで実行します。
 
 ## 7. 商品一覧機能
 
-productsテーブルから商品情報を取得し、
-商品名と価格を一覧表示する。
+Neon（PostgreSQL）のproductsテーブルから
+商品情報を取得し、商品名と価格を一覧表示します。
 
-### 確認結果
+### 商品一覧ページ
+
+/db-sample
+
+### 使用データベース
+
+- Neon PostgreSQL
+- テーブル名：products
+
+### 動作確認
 
 - 商品3件の一覧表示に成功
 - Neonでノートの価格を200円から250円に変更
-- ローカル画面への変更反映を確認
+- ローカルの商品一覧にも変更が反映されることを確認
 
 ## 8. TODOアプリ（V1）
 
 ### 主な機能
 
-- TODO一覧表示
-- 新規登録
+- TODOの一覧表示
+- TODOの新規登録
 - 完了・未完了の切り替え
-- TODO削除
+- TODOの削除
 - データベースへの保存
-- 入力内容の検証
+
+### 画面
+
+/todo
+
+### API
+
+| メソッド | URL           | 用途         |
+| -------- | ------------- | ------------ |
+| GET      | /api/v1/todos | TODO一覧取得 |
+| POST     | /api/v1/todos | TODO登録     |
+
+更新・削除の詳細はTODOアプリの設計書を参照する。
 
 ### データベース
 
@@ -135,24 +164,27 @@ productsテーブルから商品情報を取得し、
 ### 概要
 
 利用者が入力した質問をExpress経由で
-Gemini APIへ送信する。
+Gemini APIへ送信し、回答を取得する。
 
-取得した回答と質問をNeon PostgreSQLに保存し、
+質問と回答をNeon PostgreSQLに保存し、
 最新20件の履歴を画面に表示する。
 
 ### 主な機能
 
 - 質問入力
 - Gemini APIによる回答生成
-- 非同期通信
-- 質問・回答の保存
-- 最新20件の履歴取得・表示
+- 非同期通信による質問送信
+- 質問と回答の保存
+- 最新20件の履歴表示
 - 入力内容の検証
-- 重複送信の抑止
 - 通信失敗時のエラー表示
-- 失敗時の質問内容保持
+- 処理中の重複操作防止
 - デモ停止機能
-- textContentによる安全な描画
+- textContentを用いた安全な描画
+
+### 画面
+
+/ai/
 
 ### API
 
@@ -166,33 +198,31 @@ Gemini APIへ送信する。
 - テーブル名：ai_qa_logs
 - SQL：sql/ai/030_create_ai_qa_logs.sql
 
-### 入力・通信制限
+### 入力・表示制限
 
-| 項目               | 設定                        |
-| ------------------ | --------------------------- |
-| 質問文字数         | trim後1〜2000コードポイント |
-| 履歴取得件数       | 最大20件                    |
-| JSON本文上限       | 16KiB                       |
-| Gemini待機期限設定 | 30秒                        |
-| ブラウザ待機期限   | 45秒                        |
-| 最大出力トークン数 | 1024                        |
-| SDK試行回数設定    | 1回                         |
+- 質問：trim後1〜2000 Unicodeコードポイント
+- 履歴取得：最大20件
+- JSON本文：16KiB
+- AI通信待機期限：30秒に設定
+- ブラウザ通信待機期限：45秒
+- AI出力予算：1024トークン
+- SDK試行回数：1回に設定
 
 通信失敗時の自動再送は行わない。
 
 ### 通信経路
 
-    ブラウザ
-        ↓
-    Express API
-        ↓
-    Gemini API
-        ↓
-    Express API
-        ↓
-    Neon PostgreSQLへ保存
-        ↓
-    ブラウザへ結果を返却
+ブラウザ
+↓
+Express API
+↓
+Gemini API
+↓
+Express API
+↓
+Neon PostgreSQLへ保存
+↓
+ブラウザへ結果を返却
 
 ブラウザからGemini APIへ直接通信しない。
 APIキーはサーバー側のみで使用する。
@@ -204,76 +234,141 @@ APIキーはサーバー側のみで使用する。
 - docs/ai/spec.md
 - docs/ai/tasks.md
 - docs/ai/test-results.md
-- docs/ai/ai-log.md
 
-## 10. セキュリティ対策
+## 10. AI対話・Chatアプリ（V2）
 
-- APIキーとDB接続情報を環境変数で管理する。
-- .envとnode_modulesをGit管理から除外する。
+### 概要
+
+AI質問アプリV1を拡張し、会話ごとの履歴を
+管理しながらAIと継続的に対話できるようにした。
+
+### 主な機能
+
+- 新規会話の作成
+- 会話一覧の取得
+- 会話の切り替え
+- 会話ごとの質問・回答の保存
+- 過去の会話を踏まえた回答生成
+- 別会話への文脈混入防止
+- 再読み込み後の会話再開
+- 最新20往復の履歴表示
+- デモ停止機能
+
+### 画面
+
+/ai/v2/
+
+### API
+
+| メソッド | URL                                | 用途               |
+| -------- | ---------------------------------- | ------------------ |
+| GET      | /api/ai/v2/conversations           | 会話一覧取得       |
+| POST     | /api/ai/v2/conversations           | 会話作成           |
+| GET      | /api/ai/v2/conversations/:id/turns | 会話履歴取得       |
+| POST     | /api/ai/v2/conversations/:id/turns | 質問送信・回答保存 |
+
+### 関連資料
+
+- docs/ai/v2/request.md
+- docs/ai/v2/requirements.md
+- docs/ai/v2/design.md
+- docs/ai/v2/implementation-plan.md
+- docs/ai/v2/test-results.md
+
+## 11. データベースの管理
+
+SQLファイルはsqlディレクトリに配置する。
+
+SQLの実行前に対象プロジェクト、
+ブランチ、データベースを確認する。
+
+既存の商品・TODO・AIのデータを
+不用意に削除しない。
+
+履歴上限テストでは架空のデータを一時追加し、
+テスト終了後に追加したデータだけを削除した。
+
+## 12. セキュリティと公開条件
+
+- APIキーをブラウザへ公開しない。
+- .envをGit管理しない。
+- node_modulesをGit管理しない。
 - SQLパラメーターを使用する。
-- 質問と回答をHTMLとして直接解釈しない。
-- エラー応答に秘密情報や生の例外を含めない。
-- AIのエラーログに質問・回答全文を記録しない。
-- 公開環境のAI APIを停止する。
+- 利用者入力とAI回答をHTMLとして直接解釈しない。
+- エラー時に秘密情報や生の例外を公開しない。
+- ログに質問本文や回答全文を出力しない。
+- 公開環境のAI APIは原則として停止する。
 
-### 公開環境の設定方針
-
-Vercel Productionでは以下の設定を使用する。
+Vercel Productionでは以下の設定を使用する方針とする。
 
     AI_DEMO_ENABLED=false
+    AI_V2_DEMO_ENABLED=false
 
-停止中はAI APIがHTTP 503と
-DEMO_DISABLEDを返す。
+停止中は対応するAI APIが
+HTTP 503（DEMO_DISABLED）を返す。
 
-PreviewでAI機能を有効化する場合は、
-アクセス保護を事前に確認する。
+AI質問アプリV1のPreviewでの実行評価は、
+アクセス保護を確認できる場合のみ行う。
 
-アクセス保護を確認できない場合は停止する。
+ChatアプリV2は原則としてローカルで評価する。
 
-## 11. 動作確認結果
+## 13. 開発状況
 
-2026年12月9日時点
+2026年12月16日時点
 
-| 確認項目               | 結果         |
-| ---------------------- | ------------ |
-| TypeScriptビルド       | 成功         |
-| JavaScript構文チェック | 成功         |
-| Gemini回答生成         | 成功         |
-| 質問・回答のDB保存     | 成功         |
-| 最新20件の取得・表示   | 確認済み     |
-| 不正入力の拒否         | 確認済み     |
-| 通信失敗時の画面復帰   | 確認済み     |
-| 重複送信の抑止         | 確認済み     |
-| 安全なHTML文字列表示   | 確認済み     |
-| 秘密情報の検索         | 検出なし     |
-| V1単独での動作         | 確認済み     |
-| TOPページのリンク      | 正常         |
-| 既存機能への影響       | 主要動作正常 |
+| 機能           | 状況                             |
+| -------------- | -------------------------------- |
+| Neon接続       | 確認済み                         |
+| 商品一覧       | 実装済み                         |
+| TODOアプリV1   | 完成・main統合済み               |
+| AI質問アプリV1 | main統合・本番主要動作確認済み   |
+| ChatアプリV2   | 実装・統合後ローカル動作確認済み |
 
-授業の必須テスト10項目について、
-主要動作を確認した。
+### AI質問アプリV1
 
-個別検証と結合検証、コード確認と実測確認を
-区別して記録する。
+Gemini APIによる回答生成、DB保存、
+最新20件の履歴表示、入力検証、
+重複送信防止、通信失敗時の復帰を確認した。
 
-詳細な結果と未確認事項は、
-docs/ai/test-results.mdを参照する。
+Production環境ではAI APIの停止を確認した。
 
-## 12. 開発状況
+### ChatアプリV2
 
-| 機能           | 状況                           |
-| -------------- | ------------------------------ |
-| Neon接続       | 確認済み                       |
-| 商品一覧       | 実装済み                       |
-| TODOアプリ     | 完成・main統合済み             |
-| AI質問アプリV1 | 主要機能実装・ローカル確認済み |
+会話作成、会話一覧、会話切り替え、
+会話履歴の保存、文脈の維持、
+会話ごとの履歴分離、最新20往復の表示を確認した。
 
-### 残作業
+2026年12月16日にmainの変更をV2ブランチへ
+取り込み、競合を解決した。
 
-- 未確認の詳細テスト
-- 提出資料の最終整理
-- GitHubへの変更反映
-- Vercel Preview確認
-- Pull Requestによるmainへの統合
-- ProductionでのAI API停止確認
+### 統合後のローカル動作確認
+
+| 確認項目                   | 結果 |
+| -------------------------- | ---- |
+| TypeScriptビルド           | 合格 |
+| JavaScript構文確認         | 合格 |
+| TOPページ表示              | 合格 |
+| TODO登録・完了・削除       | 合格 |
+| TODOデータ保持             | 合格 |
+| AI回答生成・履歴保存       | 合格 |
+| AI空白入力対策             | 合格 |
+| Chat会話作成               | 合格 |
+| Chat文脈維持               | 合格 |
+| Chat再読み込み後の会話継続 | 合格 |
+
+### テスト結果
+
+- docs/todo/04_test_results.md
+- docs/ai/test-results.md
+- docs/ai/v2/test-results.md
+
+## 14. 今後の作業
+
+- マージコミットとGitHubへのPush
+- 統合後のVercel Preview確認
+- Pull RequestによるV2のmainへの統合
+- ProductionでのV1・V2のAPI停止確認
 - 公開環境での既存機能確認
+- 未確認の詳細テスト
+- 授業資料との最終照合
+- 提出資料の最終整理
