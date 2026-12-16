@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <script defer src="/socket.io/socket.io.js"></script>
+    <script defer src="/chat/chat.js"></script>
+  </head>
+  <body>
+    <main>
+      <nav><a href="/">TOPへ戻る</a></nav>
+      <h1><%= title %></h1>
+      <p id="chat-status" role="status">接続中です。</p>
+      <p>接続確認用の画面です。入室・投稿はまだできません。</p>
+      <noscript>接続にはJavaScriptを有効にしてください。</noscript>
+    </main>
+  </body>
+</html>
