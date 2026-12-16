@@ -1,3 +1,7 @@
+import { createServer } from "node:http";
+import { Server } from "socket.io";
+import chatRouter from "./src/apps/chat/chatRouter";
+import { registerChatConnection } from "./src/apps/chat/chatController";
 import type { NextFunction } from "express";
 import conversationRouter from "./src/apps/ai/v2/conversationRouter";
 import { AiError } from "./src/apps/ai/aiError";
@@ -14,7 +18,10 @@ import {
 } from "./src/apps/ai/aiMiddleware";
 
 const app = express();
-const port: number = 3000;
+const port = Number(process.env.PORT || 3000);
+const server = createServer(app);
+const io = new Server(server, { transports: ["websocket"] });
+io.on("connection", registerChatConnection);
 
 // EJS設定
 app.set("view engine", "ejs");
@@ -50,6 +57,8 @@ app.use(
 // 既存機能のミドルウェア
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+// /chat を静的ディレクトリより先に処理する
+app.use("/chat", chatRouter);
 app.use(express.static(path.join(process.cwd(), "public")));
 
 // TODO API
@@ -107,6 +116,6 @@ app.get("/db-sample", async (_req, res) => {
 });
 
 // サーバー起動
-app.listen(port, (): void => {
+server.listen(port, (): void => {
   console.log(`Server started: http://localhost:${port}`);
 });

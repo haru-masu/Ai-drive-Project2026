@@ -11,7 +11,8 @@ Webアプリケーション開発の授業課題です。
 - 商品一覧
 - TODOアプリ（V1）
 - AI質問アプリ（V1）
-- AI対話・Chatアプリ（V2）
+- AI対話アプリ（V2）
+- 利用者間リアルタイムチャット（Socket.IO、ローカル検証用）
 
 ## 2. 使用技術
 
@@ -59,7 +60,7 @@ TypeScriptのビルドを確認する。
 | GEMINI_API_KEY     | Gemini APIの認証        |
 | GEMINI_MODEL       | 使用するAIモデル        |
 | AI_DEMO_ENABLED    | AI質問アプリV1の有効化  |
-| AI_V2_DEMO_ENABLED | ChatアプリV2の有効化    |
+| AI_V2_DEMO_ENABLED | AI対話V2の有効化    |
 
 ローカルでAI機能を確認する場合は、対応する
 デモ制御用の環境変数をtrueに設定する。
@@ -75,7 +76,8 @@ GitHubへ登録しない。
 | /db-sample | 商品一覧       |
 | /todo      | TODOアプリ     |
 | /ai/       | AI質問アプリV1 |
-| /ai/v2/    | ChatアプリV2   |
+| /ai/v2/    | AI対話V2   |
+| /chat | リアルタイムチャット（ローカル） |
 
 ## 6. Neon（PostgreSQL）接続
 
@@ -235,7 +237,7 @@ APIキーはサーバー側のみで使用する。
 - docs/ai/tasks.md
 - docs/ai/test-results.md
 
-## 10. AI対話・Chatアプリ（V2）
+## 10. AI対話アプリ（V2）
 
 ### 概要
 
@@ -310,7 +312,7 @@ HTTP 503（DEMO_DISABLED）を返す。
 AI質問アプリV1のPreviewでの実行評価は、
 アクセス保護を確認できる場合のみ行う。
 
-ChatアプリV2は原則としてローカルで評価する。
+AI対話V2は原則としてローカルで評価する。
 
 ## 13. 開発状況
 
@@ -322,7 +324,7 @@ ChatアプリV2は原則としてローカルで評価する。
 | 商品一覧       | 実装済み                         |
 | TODOアプリV1   | 完成・main統合済み               |
 | AI質問アプリV1 | main統合・本番主要動作確認済み   |
-| ChatアプリV2   | main統合・本番停止確認済み |
+| AI対話V2   | main統合・本番停止確認済み |
 
 ### AI質問アプリV1
 
@@ -332,7 +334,7 @@ Gemini APIによる回答生成、DB保存、
 
 Production環境ではAI APIの停止を確認した。
 
-### ChatアプリV2
+### AI対話V2
 
 会話作成、会話一覧、会話切り替え、
 会話履歴の保存、文脈の維持、
@@ -352,9 +354,9 @@ Production環境ではAI APIの停止を確認した。
 | TODOデータ保持             | 合格 |
 | AI回答生成・履歴保存       | 合格 |
 | AI空白入力対策             | 合格 |
-| Chat会話作成               | 合格 |
-| Chat文脈維持               | 合格 |
-| Chat再読み込み後の会話継続 | 合格 |
+| AI対話V2会話作成               | 合格 |
+| AI対話V2文脈維持               | 合格 |
+| AI対話V2再読み込み後の会話継続 | 合格 |
 
 ### テスト結果
 
@@ -368,6 +370,29 @@ Production環境ではAI APIの停止を確認した。
 DB接続確認とTODO一覧はHTTP 200、V1の2操作とV2の4操作はHTTP 503（DEMO_DISABLED）で、8件とも期待値に一致した。
 AIの回答生成と会話継続はローカルで検証した。本番ではAIを停止している。
 
-[商品一覧](https://ai-drive-project2026-weld.vercel.app/db-sample) / [TODO](https://ai-drive-project2026-weld.vercel.app/todo) / [AI質問](https://ai-drive-project2026-weld.vercel.app/ai/) / [Chat](https://ai-drive-project2026-weld.vercel.app/ai/v2/)
+[商品一覧](https://ai-drive-project2026-weld.vercel.app/db-sample) / [TODO](https://ai-drive-project2026-weld.vercel.app/todo) / [AI質問](https://ai-drive-project2026-weld.vercel.app/ai/) / [AI対話V2](https://ai-drive-project2026-weld.vercel.app/ai/v2/)
 
 詳細は [V1の検証記録](docs/ai/test-results.md) と [V2の検証記録](docs/ai/v2/test-results.md) を参照。
+
+## 15. 利用者間リアルタイムチャット
+
+/chat では利用者同士が投稿を交換する。AIとの会話は /ai/v2/ で行う。
+メインルームの定員は全サーバー合計で5接続。入室時と再接続時に最新20件を古い順に表示する。
+
+### ローカル検証
+
+1. DATABASE_URL を検証用Neonブランチ chat-dev に設定する。接続文字列はGitに登録しない。
+2. 未初期化の検証DBのみ、sql/chat/050_create_chat_messages.sql を一度実行する。
+3. プロジェクト直下で npm ci と npm run build を順に実行する。
+4. PowerShellで以下を実行し、http://localhost:3000/chat を開く。
+
+```powershell
+$env:CHAT_LOCAL_ENABLED = "true"
+$env:PORT = "3000"
+npm start
+```
+
+複数台の検証では別のPowerShellにも同じ検証用DATABASE_URLとCHAT_LOCAL_ENABLEDを設定し、
+PORTを3001にして起動する。Vercel環境ではチャットの入室を許可しない。
+
+[要件定義](docs/chat/02_requirements.md) ・ [設計](docs/chat/03_design.md) ・ [テスト仕様](docs/chat/05_test_spec.md) ・ [検証結果](docs/chat/06_test_results.md)
